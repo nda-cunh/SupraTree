@@ -89,6 +89,18 @@ def ApplyMappings()
 	endfor
 enddef
 
+export def SetupTreeWindow()
+	b:supra_tree.SetupWindow(win_getid())
+enddef
+
+export def SaveTreeActions()
+	b:supra_tree.SaveActions()
+enddef
+
+export def QuitTree()
+	SupraTreeBuffer.Quit()
+enddef
+
 export class SupraTreeBuffer
 	public var general_node: DirectoryNode
 	var buf: number # Buffer number
@@ -108,25 +120,10 @@ export class SupraTreeBuffer
 		g:supra_tree = this
 		b:supra_tree = this
 
-		setbufvar(buf, '&buflisted', 0)
-		setbufvar(buf, '&buftype', 'acwrite')
-		setbufvar(buf, '&bufhidden', 'hide')
-		setbufvar(buf, '&modeline', 0)
-		setbufvar(buf, '&swapfile', 0)
-		setbufvar(buf, '&undolevels', -1)
-		setbufvar(buf, '&nu', 0)
-		setbufvar(buf, '&relativenumber', 0)
-		setbufvar(buf, "&updatetime", 2500)
-		setbufvar(buf, '&signcolumn', 'yes')
-		setbufvar(buf, '&fillchars', 'vert:│,eob: ')
-		setbufvar(buf, '&wrap', 0)
-		setbufvar(buf, '&ea', 0)
-		setbufvar(buf, '&relativenumber', 0)
-		setbufvar(buf, '&winfixwidth', 1)
-		setbufvar(buf, '&cursorline', 1)
-		setbufvar(buf, '&winminwidth', 10)
-		setbufvar(buf, '&wincolor', 'TreeNormalDark')
-		setbufvar(buf, '&filetype', 'SupraTree')
+		this.buf = buf
+
+		this.Init_buffer()
+		this.SetupWindow(win_getid())
 
 		# --- Configurable key mappings (override via g:supratree_mappings) ---
 		ApplyMappings()
@@ -149,15 +146,45 @@ export class SupraTreeBuffer
 
 		augroup SupraTreeBuffer
 			autocmd!
-			au BufWriteCmd <buffer>		if exists('b:supra_tree')	| b:supra_tree.SaveActions() | endif
-			au BufWipeout <buffer>		SupraTreeBuffer.Quit()
+			execute 'autocmd BufWinEnter <buffer=' .. buf .. '> call SupraTree#SupraTreeBuffer#SetupTreeWindow()'
+			execute 'autocmd BufWriteCmd <buffer=' .. buf .. '> call SupraTree#SupraTreeBuffer#SaveTreeActions()'
+			execute 'autocmd BufWipeout <buffer=' .. buf .. '> call SupraTree#SupraTreeBuffer#QuitTree()'
 		augroup END
 
-		this.buf = buf
 		this.general_node = DirectoryNode.new(getcwd(), '', NodeType.SimpleFile, -1)
 		this.general_node.Open()
 
 		SupraTreeBuffer.JumpToNode(target_file)
+	enddef
+
+	def Init_buffer()
+		const buf = this.buf
+		echom "Init buffer " .. buf
+		setbufvar(buf, '&buflisted', 0)
+		setbufvar(buf, '&buftype', 'acwrite')
+		setbufvar(buf, '&bufhidden', 'hide')
+		setbufvar(buf, '&modeline', 0)
+		setbufvar(buf, '&swapfile', 0)
+		setbufvar(buf, '&undolevels', -1)
+		setbufvar(buf, "&updatetime", 2500)
+		setbufvar(buf, '&ea', 0)
+		setbufvar(buf, '&winminwidth', 10)
+		setbufvar(buf, '&filetype', 'SupraTree')
+	enddef
+
+	def SetupWindow(win: number)
+		if win == -1
+			return
+		endif
+		setwinvar(win, '&number', 0)
+		setwinvar(win, '&relativenumber', 0)
+		setwinvar(win, '&signcolumn', 'yes')
+		setwinvar(win, '&fillchars', 'vert:│,eob: ')
+		setwinvar(win, '&wrap', 0)
+		setwinvar(win, '&winfixwidth', 1)
+		setwinvar(win, '&cursorline', 1)
+		setwinvar(win, '&wincolor', 'TreeNormalDark')
+		setwinvar(win, '&winfixbuf', 1)
 	enddef
 
 	static def JumpToNode(file: string)

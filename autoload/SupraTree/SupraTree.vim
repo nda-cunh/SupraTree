@@ -172,7 +172,7 @@ export def OpenWindow()
 		const tree: SupraTreeBuffer = g:supra_tree
 		const buf = tree.GetBuf()
 
-		execute 'noautocmd b ' .. buf
+		execute 'buffer ' .. buf
 		if line('$', t:supratree_winid) < 3
 			tree.Refresh()
 		else
