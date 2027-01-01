@@ -159,7 +159,6 @@ export class SupraTreeBuffer
 
 	def Init_buffer()
 		const buf = this.buf
-		echom "Init buffer " .. buf
 		setbufvar(buf, '&buflisted', 0)
 		setbufvar(buf, '&buftype', 'acwrite')
 		setbufvar(buf, '&bufhidden', 'hide')
