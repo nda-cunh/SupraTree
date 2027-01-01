@@ -97,18 +97,20 @@ export abstract class Node
 		return simplify(this.parent .. '/' .. this.name)
 	enddef
 
-	def Rename(new_name: string)
+	def Rename(new_name: string): bool
 		# The file name cannot be empty
 		if len(new_name) == 0
-			throw "File name cannot be empty."
+			Utils.Error("File name cannot be empty.")
+			return false
 		endif
 		# The file name cannot contain invalid characters
 		if !(new_name =~# '\v^[-a-zA-Z0-9._ ]+$')
-			throw "Invalid file name."
+			Utils.Error("Invalid file name.")
+			return false
 		endif
 		if this.type == NodeType.SimpleFile
 			if new_name == this.name
-				return
+				return true
 			endif
 			this.type = NodeType.Renamed
 			this.name_before_rename = this.name
@@ -125,8 +127,10 @@ export abstract class Node
 		elseif this.type == NodeType.NewFile
 			this.name = new_name
 		else
-			throw "Type " .. this.type .. "not supported to rename."
+			Utils.Error("Type " .. this.type .. " not supported to rename.")
+			return false
 		endif
+		return true
 	enddef
 
 	def GetAllSaveActions(modified: Modified)

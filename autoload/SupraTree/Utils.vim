@@ -51,3 +51,23 @@ export def Metric(name: string, value: number = 1)
 		call g:SupraAchMetric(name, value)
 	endif
 enddef
+
+export def Error(msg: string, title: string = 'SupraTree')
+	if exists('*g:SupraNotification')
+		g:SupraNotification([title, msg], {type: 'error', icon: '󱐚'})
+	else
+		echohl ErrorMsg
+		echom title .. ': ' .. msg
+		echohl None
+	endif
+enddef
+
+export def Warning(msg: string, title: string = 'SupraTree')
+	if exists('*g:SupraNotification')
+		g:SupraNotification([title, msg], {type: 'warning', icon: ''})
+	else
+		echohl WarningMsg
+		echom title .. ': ' .. msg
+		echohl None
+	endif
+enddef

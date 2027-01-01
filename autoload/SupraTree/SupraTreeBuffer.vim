@@ -427,9 +427,7 @@ export class SupraTreeBuffer
 			this.RefreshWithOpenedDirs(modified.GetOpenedDirectories())
 		})
 		catch
-			echohl ErrorMsg
-			echo 'SupraTree Save Error: ' .. v:exception
-			echohl None
+			Utils.Error('SupraTree Save ' .. v:exception)
 		endtry
 	enddef
 
@@ -571,10 +569,14 @@ export class SupraTreeBuffer
 		})
 
 		var Validate: func(string) = (new_name) => {
-			const final_node = target_node.CreateChild(new_name)
-			this.Refresh()
-			input.Close()
-			this.GoToPath(final_node.GetFullPath())
+			try
+				const final_node = target_node.CreateChild(new_name)
+				this.Refresh()
+				input.Close()
+				this.GoToPath(final_node.GetFullPath())
+			catch
+				Utils.Error(v:exception)
+			endtry
 		}
 
 		input.AddCbEnter(Validate)
@@ -599,7 +601,7 @@ export class SupraTreeBuffer
 		endif
 
 		if !isdirectory(target_path)
-			echohl ErrorMsg | echo "SupraTree: Invalid directory -> " .. target_path | echohl None
+			Utils.Error("SupraTree: Invalid directory -> " .. target_path)
 			return
 		endif
 
@@ -625,10 +627,12 @@ export class SupraTreeBuffer
 		const node = this.table_actions[current_lnum - 1]
 
 		if node->instanceof(SpecialNode)
-			throw "Cannot rename this item."
+			Utils.Error("Cannot rename this item.")
+			return
 		endif
 		if node.type == NodeType.Deleted
-			throw "Cannot rename a deleted file."
+			Utils.Error("Cannot rename a deleted file.")
+			return
 		endif
 
 		noautocmd setbufvar(this.buf, '&modifiable', 1)
@@ -645,7 +649,9 @@ export class SupraTreeBuffer
 		})
 
 		var Validate: func(string) = (new_name) => {
-			node.Rename(new_name)
+			if !node.Rename(new_name)
+				return
+			endif
 			this.Refresh()
 			input.Close()
 			this.GoToPath(node.GetFullPath())
@@ -763,9 +769,7 @@ export class SupraTreeBuffer
 		this.RefreshKeepPos()
 		echo 'Pasted ' .. len(this.clipboard) .. ' items from clipboard.'
 		catch
-			echohl ErrorMsg
-			echo 'SupraTree Paste Error: ' .. v:exception
-			echohl None
+			Utils.Error(v:exception)
 		endtry
 	enddef
 
@@ -774,9 +778,7 @@ export class SupraTreeBuffer
 			const node = this.table_actions[line('.') - 1]
 			node.Action(type)
 		catch
-			echohl ErrorMsg
-			echo 'SupraTree Action Error: ' .. v:exception
-			echohl None
+			Utils.Error(v:exception)
 		endtry
 	enddef
 

@@ -163,8 +163,7 @@ export class DirectoryNode extends Node
 		for i in range(len(this.children))
 			const it = this.children[i]
 			if new_child.name == it.name
-				echoerr "Error: A node with the name '" .. new_child.name .. "' already exists in this directory."
-				return
+				throw "A node with the name '" .. new_child.name .. "' already exists in this directory."
 			endif
 			if is_dir == false
 				if it.GetKlassType() != 'Dir' && new_child.name < it.name
