@@ -750,6 +750,9 @@ export class SupraTreeBuffer
 					endif
 
 					var new_dest = node_parent.GetFullPath()
+					if getftype(simplify(new_dest .. '/' .. new_name)) != ''
+						throw "A node with the name '" .. new_name .. "' already exists in this directory."
+					endif
 
 					if node->instanceof(DirectoryNode) == true
 						new_node = DirectoryNode.new(new_dest, new_name, NodeType.Copy, node_parent.depth + 1)
