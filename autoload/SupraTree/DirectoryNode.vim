@@ -1,6 +1,7 @@
 vim9script
 
 import autoload './Node.vim' as ANode
+import autoload './FileNode.vim' as AFileNode
 import autoload './NodeType.vim' as NodeType
 import autoload './Toggle.vim' as Toggle
 import autoload './Utils.vim' as Utils
@@ -21,6 +22,69 @@ export class DirectoryNode extends Node
 	def new(this.parent, this.name, this.type, this.depth)
 		this.is_open = false
 		this.children = []
+	enddef
+
+	# Create all missing intermediate directories, then create the final node.
+	# A trailing slash denotes a directory.
+	def CreateChild(path: string): Node
+		if len(path) == 0
+			throw 'File name cannot be empty.'
+		endif
+
+		const is_dir = path[-1] == '/'
+		const parts = split(path, '/')
+		for part in parts
+			if part !~# '\v^[a-zA-Z0-9._ -]+$'
+				throw 'Invalid name segment: ' .. part
+			endif
+		endfor
+
+		var current_parent: DirectoryNode = this
+		if len(parts) > 1
+			for i in range(0, len(parts) - 2)
+				const dir_name = parts[i]
+				var found = false
+
+				for child in current_parent.children
+					if child.name == dir_name && child.GetKlassType() == 'Dir'
+						current_parent = <DirectoryNode>child
+						found = true
+						break
+					endif
+				endfor
+
+				if !found
+					const child_dir = DirectoryNode.new(
+						current_parent.GetFullPath(),
+						dir_name,
+						NodeType.NewFile,
+						current_parent.depth + 1,
+					)
+					current_parent.AddChild(child_dir)
+					current_parent = child_dir
+				endif
+			endfor
+		endif
+
+		const final_name = parts[-1]
+		var final_node: Node
+		if is_dir
+			final_node = DirectoryNode.new(
+				current_parent.GetFullPath(),
+				final_name,
+				NodeType.NewFile,
+				current_parent.depth + 1,
+			)
+		else
+			final_node = AFileNode.FileNode.new(
+				current_parent.GetFullPath(),
+				final_name,
+				NodeType.NewFile,
+				current_parent.depth + 1,
+			)
+		endif
+		current_parent.AddChild(final_node)
+		return final_node
 	enddef
 
 	def GetAllSaveActions(modified: Modified)

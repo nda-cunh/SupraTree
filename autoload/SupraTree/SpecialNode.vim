@@ -13,6 +13,12 @@ export class SpecialNode extends Node.Node
 		return 'Special'
 	enddef
 
+	# Header entries create items at the current tree root.
+	def CreateChild(path: string): Node.Node
+		const singleton: any = g:supra_tree
+		return singleton.general_node.CreateChild(path)
+	enddef
+
 	def Draw(is_end: bool = false)
 	enddef
 

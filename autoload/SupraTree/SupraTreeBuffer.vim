@@ -552,18 +552,7 @@ export class SupraTreeBuffer
 		const current_lnum = line('.')
 		const target_lnum = is_up ? current_lnum - 1 : current_lnum
 
-		var node_parent: Node
-		{
-			var index = current_lnum + (is_up == true ? -1 : 0)
-			var test_node: Node = this.table_actions[index - 1]
-			if test_node->instanceof(DirectoryNode) == true
-				node_parent = test_node
-			elseif test_node->instanceof(FileNode) == true
-				node_parent = test_node.GetParent()
-			else
-				node_parent = this.general_node
-			endif
-		}
+		const target_node: Node = this.table_actions[target_lnum - 1]
 
 		setbufvar(this.buf, '&modifiable', 1)
 
@@ -582,61 +571,7 @@ export class SupraTreeBuffer
 		})
 
 		var Validate: func(string) = (new_name) => {
-			if len(new_name) == 0
-				throw "File name cannot be empty."
-			endif
-
-			var parts = split(new_name, '/')
-			var is_dir = new_name[-1] == '/'
-
-			for p in parts
-				if p !~# '\v^[a-zA-Z0-9._ -]+$'
-					throw "Invalid name segment: " .. p
-				endif
-			endfor
-
-			var current_parent: Node
-			if node_parent->instanceof(DirectoryNode) == true
-				current_parent = node_parent
-			else
-				current_parent = node_parent.GetParent()
-			endif
-
-
-			var limit = len(parts) - 1
-			for i in range(0, limit - 1)
-				var dir_name = parts[i]
-				var found = false
-
-				if current_parent->instanceof(DirectoryNode)
-					var dir_parent = <DirectoryNode>current_parent
-					for child in dir_parent.children
-						if child.name == dir_name && child->instanceof(DirectoryNode)
-							current_parent = child
-							found = true
-							break
-						endif
-					endfor
-				endif
-
-				if !found
-					var next_node = DirectoryNode.new(current_parent.GetFullPath(), dir_name, NodeType.NewFile, current_parent.depth + 1)
-					current_parent.AddChild(next_node)
-					current_parent = next_node
-				endif
-			endfor
-
-			var final_name = parts[-1]
-			var final_node: Node
-			if is_dir
-				final_node = DirectoryNode.new(current_parent.GetFullPath(), final_name, NodeType.NewFile, current_parent.depth + 1)
-			else
-				final_node = FileNode.new(current_parent.GetFullPath(), final_name, NodeType.NewFile, current_parent.depth + 1)
-			endif
-
-			current_parent.AddChild(final_node)
-
-
+			const final_node = target_node.CreateChild(new_name)
 			this.Refresh()
 			input.Close()
 			this.GoToPath(final_node.GetFullPath())

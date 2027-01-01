@@ -172,6 +172,12 @@ export abstract class Node
 		return false
 	enddef
 
+	# Create a child from a relative path. Concrete nodes either handle the
+	# creation themselves or delegate it to the appropriate directory.
+	def CreateChild(path: string): Node
+		throw 'Cannot create a child from this node.'
+	enddef
+
 	def MarkAsCopied(path: string)
 		this.copy_of = path
 		this.type = NodeType.Copy

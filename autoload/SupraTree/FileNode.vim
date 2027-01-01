@@ -13,6 +13,12 @@ export class FileNode extends Node.Node
 		return 'File'
 	enddef
 
+	# Files cannot contain children; creation is performed by their directory.
+	def CreateChild(path: string): Node.Node
+		const parent: any = this.node_parent
+		return parent.CreateChild(path)
+	enddef
+
 	def Draw(is_end: bool = false)
 		const singleton: any = g:supra_tree 
 		const prefix = Utils.GetPrefixLine(this.depth)
